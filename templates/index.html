@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}الرئيسية - محرر قاعدة البيانات القضائية{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="jumbotron bg-primary text-white p-5 rounded mb-4">
+            <h1 class="display-4">
+                <i class="fas fa-gavel"></i> 
+                مرحباً بك في محرر قاعدة البيانات القضائية
+            </h1>
+            <p class="lead">
+                نظام شامل لإدارة وتحرير السجلات القضائية مع دعم البحث المتقدم والإحصائيات
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- بطاقة البحث والتصفية -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-search fa-3x text-primary"></i>
+                </div>
+                <h5 class="card-title">البحث والتصفية</h5>
+                <p class="card-text">
+                    البحث في السجلات باستخدام التواريخ والحالات المختلفة
+                </p>
+                <a href="{{ url_for('filter_page') }}" class="btn btn-primary">
+                    <i class="fas fa-filter"></i> ابدأ البحث
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- بطاقة الإحصائيات -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-chart-bar fa-3x text-success"></i>
+                </div>
+                <h5 class="card-title">الإحصائيات</h5>
+                <p class="card-text">
+                    إحصائيات شاملة حول حالة السجلات والتصنيفات
+                </p>
+                <a href="{{ url_for('statistics') }}" class="btn btn-success">
+                    <i class="fas fa-chart-line"></i> عرض الإحصائيات
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- بطاقة قاعدة البيانات -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-database fa-3x text-info"></i>
+                </div>
+                <h5 class="card-title">قاعدة البيانات</h5>
+                <p class="card-text">
+                    معلومات حول حالة قاعدة البيانات والاتصال
+                </p>
+                <a href="/test-db" class="btn btn-info">
+                    <i class="fas fa-plug"></i> اختبار الاتصال
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="alert alert-info">
+            <h6><i class="fas fa-info-circle"></i> معلومات النظام</h6>
+            <ul class="mb-0">
+                <li>إجمالي السجلات في قاعدة البيانات: <strong>18,313</strong> سجل</li>
+                <li>يمكن تعديل جميع الحقول ما عدا الـ UUID</li>
+                <li>أولوية التعديل: الكلمات المفتاحية، العلامات القصيرة، والعلامات السريعة</li>
+                <li>دعم عرض ملفات PDF والنصوص الخام</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

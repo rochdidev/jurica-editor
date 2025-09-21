@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}نتائج البحث - محرر قاعدة البيانات القضائية{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2><i class="fas fa-list"></i> نتائج البحث</h2>
+    </div>
+    <div class="col-md-4 text-left">
+        <a href="{{ url_for('filter_page') }}" class="btn btn-outline-primary">
+            <i class="fas fa-filter"></i> تعديل الفلتر
+        </a>
+        <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-home"></i> الرئيسية
+        </a>
+    </div>
+</div>
+
+{% if total_records > 0 %}
+<div class="alert alert-info">
+    <strong><i class="fas fa-info-circle"></i> النتائج:</strong> 
+    تم العثور على <strong>{{ total_records }}</strong> سجل - 
+    الصفحة {{ page }} من {{ total_pages }}
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>رقم القرار</th>
+                <th>تاريخ القرار</th>
+                <th>اسم الملف</th>
+                <th>المصدر</th>
+                <th>الحالة</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in records %}
+            <tr>
+                <td>
+                    <strong>{{ record.numx }}</strong>
+                </td>
+                <td>
+                    <span class="badge bg-secondary">{{ record.date_decision }}</span>
+                </td>
+                <td>
+                    <small>{{ record.nomfic or 'غير محدد' }}</small>
+                </td>
+                <td>
+                    <small>{{ record.source or 'غير محدد' }}</small>
+                </td>
+                <td>
+                    {% if record.tagged %}
+                        <span class="badge bg-success"><i class="fas fa-tag"></i></span>
+                    {% endif %}
+                    {% if record.rochdi %}
+                        <span class="badge bg-primary"><i class="fas fa-user"></i></span>
+                    {% endif %}
+                    {% if record.star %}
+                        <span class="badge bg-warning"><i class="fas fa-star"></i></span>
+                    {% endif %}
+                    {% if record.okog %}
+                        <span class="badge bg-info"><i class="fas fa-eye"></i></span>
+                    {% endif %}
+                    {% if record.okogc %}
+                        <span class="badge bg-success"><i class="fas fa-check-double"></i></span>
+                    {% endif %}
+                    {% if record.ancien %}
+                        <span class="badge bg-secondary"><i class="fas fa-archive"></i></span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <a href="{{ url_for('view_record', record_id=record.IDjurimeta) }}" 
+                           class="btn btn-outline-primary" title="عرض">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a href="{{ url_for('edit_record', record_id=record.IDjurimeta) }}" 
+                           class="btn btn-outline-warning" title="تعديل">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination corrigée -->
+{% if total_pages > 1 %}
+<nav aria-label="تنقل بين الصفحات">
+    <ul class="pagination justify-content-center">
+        <!-- Page précédente -->
+        {% if page > 1 %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('list_records', page=page-1, **filter_params) }}">
+                <i class="fas fa-chevron-right"></i> السابق
+            </a>
+        </li>
+        {% endif %}
+        
+        <!-- Page actuelle -->
+        <li class="page-item active">
+            <span class="page-link">{{ page }} / {{ total_pages }}</span>
+        </li>
+        
+        <!-- Page suivante -->
+        {% if page < total_pages %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('list_records', page=page+1, **filter_params) }}">
+                التالي <i class="fas fa-chevron-left"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="alert alert-warning text-center">
+    <h4><i class="fas fa-search"></i> لم يتم العثور على نتائج</h4>
+    <p>لم يتم العثور على سجلات تطابق معايير البحث المحددة.</p>
+    <a href="{{ url_for('filter_page') }}" class="btn btn-primary">
+        <i class="fas fa-filter"></i> تعديل معايير البحث
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}

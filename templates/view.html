@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}عرض السجل - محرر قاعدة البيانات القضائية{% endblock %}
+
+{% block content %}
+<!-- Messages Flash -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show">
+                <i class="fas fa-check-circle"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <h2><i class="fas fa-eye"></i> عرض السجل</h2>
+        <p class="text-muted">ID: {{ record.IDjurimeta }}</p>
+    </div>
+    <div class="col-md-6 text-left">
+        <!-- Navigation améliorée -->
+        <div class="btn-group" role="group">
+            <a href="{{ url_for('edit_record', record_id=record.IDjurimeta) }}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> تعديل مرة أخرى
+            </a>
+            <a href="{{ url_for('filter_page') }}" class="btn btn-primary">
+                <i class="fas fa-filter"></i> العودة للبحث
+            </a>
+            <a href="{{ url_for('home') }}" class="btn btn-success">
+                <i class="fas fa-home"></i> الرئيسية
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Alerte de succès après modification -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="alert alert-success alert-dismissible fade show">
+            <h5><i class="fas fa-check-circle"></i> تم الحفظ بنجاح!</h5>
+            <p class="mb-3">تم حفظ التعديلات في قاعدة البيانات. ماذا تريد أن تفعل الآن؟</p>
+            <div class="btn-group">
+                <a href="{{ url_for('filter_page') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-search"></i> البحث عن سجلات أخرى
+                </a>
+                <a href="{{ url_for('edit_record', record_id=record.IDjurimeta) }}" class="btn btn-outline-warning">
+                    <i class="fas fa-edit"></i> متابعة التعديل
+                </a>
+                <a href="{{ url_for('home') }}" class="btn btn-outline-success">
+                    <i class="fas fa-home"></i> العودة للرئيسية
+                </a>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endif %}
+{% endwith %}
+
+<div class="row">
+    <!-- المعلومات الأساسية -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5><i class="fas fa-info-circle"></i> المعلومات الأساسية</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <tr>
+                        <th width="40%">رقم القرار (numx)</th>
+                        <td><strong>{{ record.numx }}</strong></td>
+                    </tr>
+                    <tr>
+                        <th>تاريخ القرار</th>
+                        <td><span class="badge bg-secondary">{{ record.date_decision }}</span></td>
+                    </tr>
+                    <tr>
+                        <th>اسم الملف (nomfic)</th>
+                        <td>{{ record.nomfic or 'غير محدد' }}</td>
+                    </tr>
+                    <tr>
+                        <th>التاريخ النصي (datx)</th>
+                        <td>{{ record.datx or 'غير محدد' }}</td>
+                    </tr>
+                    <tr>
+                        <th>المصدر (source)</th>
+                        <td>{{ record.source or 'غير محدد' }}</td>
+                    </tr>
+                    <tr>
+                        <th>منشور (publie)</th>
+                        <td>
+                            {% if record.publie %}
+                                <span class="badge bg-success"><i class="fas fa-check"></i> نعم</span>
+                            {% else %}
+                                <span class="badge bg-danger"><i class="fas fa-times"></i> لا</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- التواريخ الإضافية -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5><i class="fas fa-calendar-plus"></i> التواريخ الإضافية</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <tr>
+                        <th width="40%">التاريخ الثاني (date2)</th>
+                        <td>{{ record.date2 or 'غير محدد' }}</td>
+                    </tr>
+                    <tr>
+                        <th>الرقم المتعدد (polynum)</th>
+                        <td>{{ record.polynum or 'غير محدد' }}</td>
+                    </tr>
+                    <tr>
+                        <th>آخر محاولة OCR</th>
+                        <td>{{ record.derniere_tentative or 'لم تتم' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- الحالات والتصنيفات -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5><i class="fas fa-tags"></i> الحالات والتصنيفات</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" {% if record.tagged %}checked{% endif %} disabled>
+                            <label class="form-check-label">
+                                <i class="fas fa-tag"></i> مُعلم (tagged)
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" {% if record.rochdi %}checked{% endif %} disabled>
+                            <label class="form-check-label">
+                                <i class="fas fa-user"></i> رشدي (rochdi)
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" {% if record.star %}checked{% endif %} disabled>
+                            <label class="form-check-label">
+                                <i class="fas fa-star"></i> مُميز (star)
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" {% if record.pleniere %}checked{% endif %} disabled>
+                            <label class="form-check-label">
+                                <i class="fas fa-users"></i> جلسة عامة (pleniere)
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" {% if record.okog %}checked{% endif %} disabled>
+                            <label class="form-check-label">
+                                <i class="fas fa-eye"></i> OCR تم (okog)
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" {% if record.okogc %}checked{% endif %} disabled>
+                            <label class="form-check-label">
+                                <i class="fas fa-check-double"></i> OCR مُصحح (okogc)
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" {% if record.ancien %}checked{% endif %} disabled>
+                            <label class="form-check-label">
+                                <i class="fas fa-archive"></i> قديم (ancien)
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <p><strong>أخطاء OCR:</strong> {{ record.echecs_ocr }}</p>
+                            <p><strong>نوع الخطأ:</strong> {{ record.type_erreur or 'لا يوجد' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- الكلمات المفتاحية والعلامات -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5><i class="fas fa-key"></i> الكلمات المفتاحية والعلامات</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <strong>العالم القضائي (jworld):</strong>
+                        <p class="text-muted">{{ record.jworld }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>الكلمات المفتاحية:</strong>
+                        <p class="text-muted">{{ record.motcles }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>العلامة القصيرة:</strong>
+                        <p class="text-muted">{{ record.tagcourt }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>العلامة السريعة:</strong>
+                        <p class="text-muted">{{ record.tagflash }}</p>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <strong>العلامة الطويلة:</strong>
+                        <p class="text-muted">{{ record.taglong }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- النص الخام والـ PDF -->
+<div class="row">
+    <!-- النص الخام -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h5><i class="fas fa-file-alt"></i> النص الخام</h5>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                <pre class="text-wrap">{{ record.textbrut }}</pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- عرض PDF -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header bg-danger text-white">
+                <h5><i class="fas fa-file-pdf"></i> ملف PDF</h5>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                {% if record.epdf %}
+                    <iframe src="{{ url_for('get_pdf', record_id=record.IDjurimeta) }}" 
+                            width="100%" height="400" style="border: none;">
+                        <p>متصفحك لا يدعم عرض PDF. 
+                           <a href="{{ url_for('get_pdf', record_id=record.IDjurimeta) }}" target="_blank">اضغط هنا لتحميل الملف</a>
+                        </p>
+                    </iframe>
+                {% else %}
+                    <div class="alert alert-warning m-3">
+                        <i class="fas fa-exclamation-triangle"></i> لا يوجد ملف PDF مرفق بهذا السجل
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Boutons de navigation finaux -->
+<div class="row">
+    <div class="col-md-12 text-center mb-4">
+        <div class="btn-group btn-group-lg">
+            <a href="{{ url_for('filter_page') }}" class="btn btn-primary">
+                <i class="fas fa-search"></i> بحث جديد
+            </a>
+            <a href="{{ url_for('edit_record', record_id=record.IDjurimeta) }}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> تعديل هذا السجل
+            </a>
+            <a href="{{ url_for('home') }}" class="btn btn-success">
+                <i class="fas fa-home"></i> الرئيسية
+            </a>
+            <a href="{{ url_for('statistics') }}" class="btn btn-info">
+                <i class="fas fa-chart-bar"></i> الإحصائيات
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

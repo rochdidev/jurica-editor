@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}تعديل السجل - محرر قاعدة البيانات القضائية{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2><i class="fas fa-edit"></i> تعديل السجل</h2>
+        <p class="text-muted">ID: {{ record.IDjurimeta }}</p>
+    </div>
+    <div class="col-md-4 text-left">
+        <a href="{{ url_for('view_record', record_id=record.IDjurimeta) }}" class="btn btn-outline-info">
+            <i class="fas fa-eye"></i> عرض السجل
+        </a>
+        <a href="javascript:history.back()" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-right"></i> العودة
+        </a>
+    </div>
+</div>
+
+<!-- Messages Flash -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<form method="POST" action="{{ url_for('save_record', record_id=record.IDjurimeta) }}">
+    <div class="row">
+        <!-- المعلومات الأساسية -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="fas fa-info-circle"></i> المعلومات الأساسية</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="numx" class="form-label">رقم القرار (numx) *</label>
+                        <input type="text" class="form-control form-control-lg" id="numx" name="numx" 
+                               value="{{ record.numx }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="date_decision" class="form-label">تاريخ القرار *</label>
+                        <input type="date" class="form-control form-control-lg" id="date_decision" name="date_decision" 
+                               value="{{ record.date_decision }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="source" class="form-label">المصدر (source)</label>
+                        <input type="text" class="form-control form-control-lg" id="source" name="source" 
+                               value="{{ record.source }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="polynum" class="form-label">الرقم المتعدد (polynum)</label>
+                        <input type="text" class="form-control form-control-lg" id="polynum" name="polynum" 
+                               value="{{ record.polynum }}" maxlength="100">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="jworld" class="form-label">العالم القضائي (jworld)</label>
+                        <input type="text" class="form-control form-control-lg" id="jworld" name="jworld" 
+                               value="{{ record.jworld }}" maxlength="10">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="publie" name="publie" 
+                                   {% if record.publie %}checked{% endif %}>
+                            <label class="form-check-label" for="publie">
+                                <strong>منشور (publie)</strong>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الحالات والتصنيفات -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="fas fa-tags"></i> الحالات والتصنيفات</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="tagged" name="tagged" 
+                                       {% if record.tagged %}checked{% endif %}>
+                                <label class="form-check-label" for="tagged">
+                                    <strong><i class="fas fa-tag"></i> مُعلم (tagged)</strong>
+                                </label>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="rochdi" name="rochdi" 
+                                       {% if record.rochdi %}checked{% endif %}>
+                                <label class="form-check-label" for="rochdi">
+                                    <strong><i class="fas fa-user"></i> رشدي (rochdi)</strong>
+                                </label>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="star" name="star" 
+                                       {% if record.star %}checked{% endif %}>
+                                <label class="form-check-label" for="star">
+                                    <strong><i class="fas fa-star"></i> مُميز (star)</strong>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="okog" name="okog" 
+                                       {% if record.okog %}checked{% endif %}>
+                                <label class="form-check-label" for="okog">
+                                    <i class="fas fa-eye"></i> OCR تم (okog)
+                                </label>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="okogc" name="okogc" 
+                                       {% if record.okogc %}checked{% endif %}>
+                                <label class="form-check-label" for="okogc">
+                                    <i class="fas fa-check-double"></i> OCR مُصحح (okogc)
+                                </label>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="ancien" name="ancien" 
+                                       {% if record.ancien %}checked{% endif %}>
+                                <label class="form-check-label" for="ancien">
+                                    <i class="fas fa-archive"></i> قديم (ancien)
+                                </label>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="pleniere" name="pleniere" 
+                                       {% if record.pleniere %}checked{% endif %}>
+                                <label class="form-check-label" for="pleniere">
+                                    <i class="fas fa-users"></i> جلسة عامة (pleniere)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الحقول ذات الأولوية العالية - مكبرة -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4 border-warning border-3">
+                <div class="card-header bg-warning text-dark">
+                    <h4><i class="fas fa-star"></i> الحقول ذات الأولوية العالية</h4>
+                    <small>هذه الحقول لها أولوية في التعديل</small>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-4">
+                                <label for="motcles" class="form-label"><strong style="font-size: 1.1em;">الكلمات المفتاحية</strong></label>
+                                <textarea class="form-control form-control-lg border-warning" id="motcles" name="motcles" 
+                                          rows="4" style="font-size: 1.1em;">{{ record.motcles }}</textarea>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-4">
+                                <label for="tagcourt" class="form-label"><strong style="font-size: 1.1em;">العلامة القصيرة</strong></label>
+                                <textarea class="form-control form-control-lg border-warning" id="tagcourt" name="tagcourt" 
+                                          rows="4" style="font-size: 1.1em;">{{ record.tagcourt }}</textarea>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-4">
+                                <label for="tagflash" class="form-label"><strong style="font-size: 1.1em;">العلامة السريعة</strong></label>
+                                <textarea class="form-control form-control-lg border-warning" id="tagflash" name="tagflash" 
+                                          rows="4" style="font-size: 1.1em;">{{ record.tagflash }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- النص الخام - مكبر جداً -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4 border-info border-2">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="fas fa-file-alt"></i> النص الخام</h5>
+                </div>
+                <div class="card-body">
+                    <textarea class="form-control" id="textbrut" name="textbrut" 
+                              rows="15" style="font-size: 1.05em; font-family: 'Courier New', monospace;">{{ record.textbrut }}</textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- أزرار الحفظ -->
+    <div class="row">
+        <div class="col-md-12 text-center mb-4">
+            <button type="submit" class="btn btn-success btn-lg mx-3" style="font-size: 1.2em; padding: 12px 40px;">
+                <i class="fas fa-save"></i> حفظ التعديلات
+            </button>
+            <a href="{{ url_for('view_record', record_id=record.IDjurimeta) }}" class="btn btn-secondary btn-lg mx-3" style="font-size: 1.2em; padding: 12px 40px;">
+                <i class="fas fa-times"></i> إلغاء
+            </a>
+        </div>
+    </div>
+</form>
+
+{% endblock %}

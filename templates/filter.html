@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}البحث والتصفية - محرر قاعدة البيانات القضائية{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2><i class="fas fa-filter"></i> البحث والتصفية المتقدمة</h2>
+        <hr>
+    </div>
+</div>
+
+<form method="GET" action="{{ url_for('list_records') }}" id="filterForm">
+    <div class="row">
+        <!-- تصفية التواريخ -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="fas fa-calendar"></i> تصفية بالتاريخ</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="date_from" class="form-label">من تاريخ:</label>
+                            <input type="date" class="form-control" id="date_from" name="date_from">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="date_to" class="form-label">إلى تاريخ:</label>
+                            <input type="date" class="form-control" id="date_to" name="date_to">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تصفية الحالات -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="fas fa-tags"></i> تصفية بالحالات</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="tagged" name="tagged">
+                                <label class="form-check-label" for="tagged">
+                                    <i class="fas fa-tag"></i> مُعلم (tagged)
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="rochdi" name="rochdi">
+                                <label class="form-check-label" for="rochdi">
+                                    <i class="fas fa-user"></i> رشدي (rochdi)
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="star" name="star">
+                                <label class="form-check-label" for="star">
+                                    <i class="fas fa-star"></i> مُميز (star)
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="okog" name="okog">
+                                <label class="form-check-label" for="okog">
+                                    <i class="fas fa-eye"></i> OCR تم (okog)
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="okogc" name="okogc">
+                                <label class="form-check-label" for="okogc">
+                                    <i class="fas fa-check-double"></i> OCR مُصحح (okogc)
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="ancien" name="ancien">
+                                <label class="form-check-label" for="ancien">
+                                    <i class="fas fa-archive"></i> قديم (ancien)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- بحث نصي -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="fas fa-search"></i> البحث النصي</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="numx" class="form-label">
+                                رقم القرار (numx) - <span class="badge bg-warning text-dark">بحث دقيق</span>:
+                            </label>
+                            <input type="text" class="form-control border-warning" id="numx" name="numx" 
+                                   placeholder="البحث الدقيق برقم القرار (مثال: 16 يعطي 16 فقط)">
+                            <small class="text-muted">ملاحظة: البحث دقيق تماماً - "16" لن يُظهر "1516" أو "16500"</small>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="source" class="form-label">
+                                المصدر (source) - <span class="badge bg-info">يحتوي على</span>:
+                            </label>
+                            <input type="text" class="form-control" id="source" name="source" 
+                                   placeholder="البحث في المصدر (يحتوي على النص)">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="nomfic" class="form-label">
+                                اسم الملف (nomfic) - <span class="badge bg-info">يحتوي على</span>:
+                            </label>
+                            <input type="text" class="form-control" id="nomfic" name="nomfic" 
+                                   placeholder="البحث في اسم الملف (يحتوي على النص)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- أزرار الإجراءات -->
+    <div class="row">
+        <div class="col-md-12 text-center">
+            <button type="submit" class="btn btn-primary btn-lg mx-2">
+                <i class="fas fa-search"></i> تطبيق الفلترة والبحث
+            </button>
+            <button type="reset" class="btn btn-secondary btn-lg mx-2" onclick="resetForm()">
+                <i class="fas fa-undo"></i> إعادة تعيين
+            </button>
+            <a href="{{ url_for('home') }}" class="btn btn-outline-primary btn-lg mx-2">
+                <i class="fas fa-home"></i> العودة للرئيسية
+            </a>
+        </div>
+    </div>
+</form>
+
+<script>
+function resetForm() {
+    document.getElementById('filterForm').reset();
+}
+</script>
+{% endblock %}

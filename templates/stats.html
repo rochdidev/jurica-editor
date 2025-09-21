@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}الإحصائيات - محرر قاعدة البيانات القضائية{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2><i class="fas fa-chart-bar"></i> إحصائيات قاعدة البيانات</h2>
+        <p class="text-muted">تحليل شامل لحالة السجلات والتصنيفات</p>
+    </div>
+    <div class="col-md-4 text-left">
+        <a href="{{ url_for('home') }}" class="btn btn-outline-primary">
+            <i class="fas fa-home"></i> الرئيسية
+        </a>
+        <button onclick="window.print()" class="btn btn-outline-secondary">
+            <i class="fas fa-print"></i> طباعة
+        </button>
+    </div>
+</div>
+
+<!-- الإحصائيات العامة -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center bg-primary text-white">
+            <div class="card-body">
+                <h2><i class="fas fa-database"></i></h2>
+                <h3>{{ "{:,}".format(total_records) }}</h3>
+                <p>إجمالي السجلات</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center bg-success text-white">
+            <div class="card-body">
+                <h2><i class="fas fa-tag"></i></h2>
+                <h3>{{ "{:,}".format(tagged_count) }}</h3>
+                <p>مُعلم ({{ tagged_percent }}%)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center bg-warning text-white">
+            <div class="card-body">
+                <h2><i class="fas fa-user"></i></h2>
+                <h3>{{ "{:,}".format(rochdi_count) }}</h3>
+                <p>رشدي ({{ rochdi_percent }}%)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center bg-danger text-white">
+            <div class="card-body">
+                <h2><i class="fas fa-star"></i></h2>
+                <h3>{{ "{:,}".format(star_count) }}</h3>
+                <p>مُميز ({{ star_percent }}%)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- إحصائيات OCR والمعالجة -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5><i class="fas fa-eye"></i> إحصائيات المعالجة والـ OCR</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <h4>{{ "{:,}".format(okog_count) }}</h4>
+                        <p class="text-muted">OCR تم ({{ okog_percent }}%)</p>
+                        <div class="progress">
+                            <div class="progress-bar bg-info" style="width: {{ okog_percent }}%"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h4>{{ "{:,}".format(okogc_count) }}</h4>
+                        <p class="text-muted">OCR مُصحح ({{ okogc_percent }}%)</p>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" style="width: {{ okogc_percent }}%"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h4>{{ "{:,}".format(ancien_count) }}</h4>
+                        <p class="text-muted">قديم ({{ ancien_percent }}%)</p>
+                        <div class="progress">
+                            <div class="progress-bar bg-secondary" style="width: {{ ancien_percent }}%"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <h4>{{ "{:,}".format(publie_count) }}</h4>
+                        <p class="text-muted">منشور ({{ publie_percent }}%)</p>
+                        <div class="progress">
+                            <div class="progress-bar bg-primary" style="width: {{ publie_percent }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- أهم المصادر -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5><i class="fas fa-list-ol"></i> أهم المصادر</h5>
+            </div>
+            <div class="card-body">
+                {% if top_sources %}
+                    {% for source in top_sources %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span><strong>{{ source.source }}</strong></span>
+                        <span class="badge bg-primary">{{ "{:,}".format(source.count) }}</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div class="progress-bar" style="width: {{ (source.count / total_records * 100) | round(1) }}%"></div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">لا توجد بيانات مصادر</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- التوزيع حسب السنوات -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5><i class="fas fa-calendar"></i> التوزيع حسب السنوات</h5>
+            </div>
+            <div class="card-body">
+                {% if years_stats %}
+                    {% for year in years_stats %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span><strong>{{ year.year | int }}</strong></span>
+                        <span class="badge bg-warning text-dark">{{ "{:,}".format(year.count) }}</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div class="progress-bar bg-warning" style="width: {{ (year.count / total_records * 100) | round(1) }}%"></div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">لا توجد بيانات تواريخ</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ملخص التصنيفات الرئيسية -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5><i class="fas fa-chart-pie"></i> ملخص التصنيفات الرئيسية</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-2">
+                        <div class="border rounded p-3 mb-3">
+                            <h5>{{ tagged_count }}</h5>
+                            <small class="text-success">مُعلم</small>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="border rounded p-3 mb-3">
+                            <h5>{{ rochdi_count }}</h5>
+                            <small class="text-primary">رشدي</small>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="border rounded p-3 mb-3">
+                            <h5>{{ star_count }}</h5>
+                            <small class="text-warning">مُميز</small>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="border rounded p-3 mb-3">
+                            <h5>{{ pleniere_count }}</h5>
+                            <small class="text-info">جلسة عامة</small>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="border rounded p-3 mb-3">
+                            <h5>{{ okog_count }}</h5>
+                            <small class="text-success">OCR تم</small>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="border rounded p-3 mb-3">
+                            <h5>{{ ancien_count }}</h5>
+                            <small class="text-secondary">قديم</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
